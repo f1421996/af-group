@@ -19,7 +19,7 @@
   --accent:#f5a524;--accent-ink:#1b1204;--accent-soft:#3b2d12;--accent2:#d97706;
   --warn:#fbbf24;--warn-soft:#3a2e10;--bad:#f87171;--bad-soft:#3b1d1d;--ok:#4ade80;--ok-soft:#16331f;
   --navy:#141b2d;--gold:#f5b942;
-  --p-ol:#e5e5e5;--p-eb:#e0a08d;--p-mg:#93a6ec;--p-rd:#6cc9a3;--p-dn:#d4af5a;color-scheme:dark;
+  --p-ol:#e5e5e5;--p-eb:#e0a08d;--p-mg:#93a6ec;--p-rd:#6cc9a3;--p-dn:#d4af5a;--p-el:#8fb0e6;color-scheme:dark;
   --ui:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif;
   --r:14px;
 }
@@ -28,7 +28,7 @@
   --accent:#d98a06;--accent-ink:#ffffff;--accent-soft:#fdf0d5;--accent2:#b45309;
   --warn:#9a5806;--warn-soft:#fbebd0;--bad:#b42323;--bad-soft:#fde2e2;--ok:#1f7a3d;--ok-soft:#dcf5e3;
   --navy:#141b2d;--gold:#f5b942;
-  --p-ol:#111111;--p-eb:#b5735f;--p-mg:#1d2b5e;--p-rd:#1d6a4e;--p-dn:#a8842f;color-scheme:light}
+  --p-ol:#111111;--p-eb:#b5735f;--p-mg:#1d2b5e;--p-rd:#1d6a4e;--p-dn:#a8842f;--p-el:#1f3b73;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{background:var(--bg);color:var(--ink)}
@@ -502,6 +502,69 @@ details summary{cursor:pointer}
 .t-ol footer b{letter-spacing:3px;direction:ltr}
 
 /* DINAR */
+/* ---------- ELITE PE (page el): bold navy band, diagonal cut, red ribbon ---------- */
+.t-el,.pl-el{--n:#14254a;--n2:#1f3b73;--ice:#c7d5ef;--red:#e0392b;font-family:'Tajawal',sans-serif;color:#16233f;background:#fff}
+.t-el{padding:0;position:relative}
+.t-el .n,.t-el .no b,.t-el .elbar b,.t-el .rib,.pl-el .it b,.pl-el .rib,.pl-el .ft b{font-family:'Cormorant Garamond',serif;font-variant-numeric:lining-nums tabular-nums}
+.t-el .band{flex:none;height:262px;background:var(--n);color:#fff;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 78%,0 100%);padding:44px 52px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.t-el .wmk{position:absolute;right:-30px;top:-46px;opacity:.07}
+.t-el .lg,.pl-el .lg{display:flex;align-items:center;gap:16px;direction:ltr;position:relative;line-height:1}
+.t-el .lg .w{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:38px;letter-spacing:5px}
+.t-el .lg .s,.pl-el .lg .s{font-family:'Montserrat',sans-serif;font-weight:600;font-size:8.5px;letter-spacing:5px;margin-top:7px;color:var(--ice)}
+.t-el .ettl{position:relative;text-align:right}
+.t-el .ettl h1{margin:0;font-family:'Reem Kufi',sans-serif;font-size:78px;font-weight:700;line-height:1;color:#fff}
+.t-el .ettl h1.q{font-size:56px;line-height:1.25}
+.t-el .no{margin-top:10px;display:flex;gap:10px;align-items:baseline}
+.t-el .no i{font-style:normal;font-size:14px;color:var(--ice)}
+.t-el .no b{font-size:27px;letter-spacing:2px}
+.t-el .rib{position:absolute;left:52px;top:210px;z-index:2;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:8px 20px 8px 30px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,14px 50%);direction:ltr}
+.t-el .body{flex:1;display:flex;flex-direction:column;padding:8px 52px 0}
+.t-el .cust{display:grid;grid-template-columns:1.1fr .8fr 1.6fr;gap:12px;margin-bottom:24px}
+.t-el .cust div{border-top:3px solid var(--n);padding-top:9px;min-width:0}
+.t-el .cust small{display:block;font-size:11.5px;color:#7d8fb3;font-weight:700}
+.t-el .cust b{font-size:16px;line-height:1.4}.t-el .cust b.n{font-size:19px;display:block;text-align:right}
+.t-el .items{width:100%;border-collapse:separate;border-spacing:0}
+.t-el .items th{background:var(--n);color:#fff;font-size:13px;font-weight:700;padding:11px 8px}
+.t-el .items th:first-child{border-radius:0 12px 12px 0}.t-el .items th:last-child{border-radius:12px 0 0 12px}
+.t-el .items td{padding:9px 8px;font-size:15px;text-align:center;border-bottom:1px dashed #cdd7e9}
+.t-el .items td.n{font-size:16.5px}
+.t-el .items td.it,.t-el .items th.it{text-align:right}
+.t-el .items .nn{width:40px}
+.t-el .items td.nn span{display:inline-block;min-width:24px;height:24px;line-height:24px;padding:0 4px;border-radius:99px;background:#eef2f9;color:var(--n2);font-size:12px;font-weight:800}
+.t-el .items td.t{font-weight:700;color:var(--n)}
+.t-el .eex{display:flex;gap:22px;justify-content:flex-end;margin-top:14px;font-size:14.5px;color:#5b6f96}
+.t-el .eex div{display:flex;gap:8px}.t-el .eex b{color:var(--n)}
+.t-el .elbar{margin-top:auto;display:flex;border-radius:16px;overflow:hidden;border:1.5px solid var(--n)}
+.t-el .items{margin-bottom:26px}
+.t-el .elbar .ec{flex:1;padding:12px 16px;border-inline-end:1px solid #d4dded}
+.t-el .elbar small{display:block;font-size:11.5px;color:#7d8fb3;font-weight:700}
+.t-el .elbar b{font-size:25px;font-weight:700}
+.t-el .elbar .eg{flex:1.7;background:var(--n);color:#fff;padding:10px 20px;position:relative;display:flex;align-items:center;justify-content:space-between}
+.t-el .elbar .eg:before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:6px;background:var(--red)}
+.t-el .elbar .eg small{color:var(--ice);font-size:13px}
+.t-el .elbar .eg b{font-size:44px;line-height:1}
+.t-el footer{margin:22px 52px 30px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#5b6f96}
+.t-el footer .lat{font-family:'Montserrat',sans-serif;font-size:8.5px;letter-spacing:4px;font-weight:700;color:var(--n);direction:ltr}
+.pl-el .hd{flex:none;background:var(--n);color:#fff;position:relative;overflow:hidden;display:flex;justify-content:space-between}
+.pl-el .hd.big{height:204px;clip-path:polygon(0 0,100% 0,100% 80%,0 100%);padding:38px 44px 0;align-items:flex-start}
+.pl-el .hd.sm{height:84px;clip-path:polygon(0 0,100% 0,100% 74%,0 100%);padding:16px 44px 0;align-items:flex-start}
+.pl-el .wmk{position:absolute;right:-26px;top:-40px;opacity:.07}
+.pl-el .lg .w{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:34px;letter-spacing:5px}
+.pl-el .hd.sm .lg{gap:10px}.pl-el .hd.sm .lg .w{font-size:22px;letter-spacing:4px}
+.pl-el .ettl{position:relative;text-align:right}
+.pl-el .ettl h1{margin:0;font-family:'Reem Kufi',sans-serif;font-size:50px;font-weight:700;line-height:1.1}
+.pl-el .hd.sm .ttl{font-family:'Reem Kufi',sans-serif;font-size:22px;font-weight:700;padding-top:6px}
+.pl-el .rib{display:inline-block;margin-top:10px;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:6px 26px 6px 18px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%);direction:ltr}
+.pl-el .bd{grid-template-columns:1fr 1fr;gap:0 28px;padding:14px 44px 0}
+.pl-el .gh{height:46px;box-sizing:border-box;border-top:12px solid #fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--n);color:#fff;font-weight:800;font-size:14.5px;border-radius:10px;background-clip:padding-box}
+.pl-el .gh small{font-weight:700;font-size:11px;background:var(--red);border-radius:99px;padding:1px 9px}
+.pl-el .it{height:26px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;font-size:13.5px;border-bottom:1px dashed #cdd7e9}
+.pl-el .it b{font-size:17.5px;font-weight:700;color:var(--n);flex:none}
+.pl-el .ft{height:46px;flex:none;margin:0 44px;border-top:1.5px solid var(--n);display:flex;align-items:center;justify-content:space-between;font-family:'Montserrat',sans-serif;font-weight:700;font-size:8.5px;letter-spacing:4px;color:var(--n);direction:ltr}
+.pl-el .ft b{font-size:15px;letter-spacing:1px}
+.tb-el{--tc:#14254a}
+.t-el .items tr:hover td{background:none}
+.t-el .elbar{height:auto;background:none}
 .t-dn{font-family:'Amiri',serif;color:#1d1a14;background:#fbf8f1;padding:0}
 .t-dn .hd{background:#0b0b0b;display:flex;align-items:center;justify-content:space-between;padding:22px 46px 20px;border-bottom:3px solid #c9a24a;position:relative}
 .t-dn .hd:after{content:"";position:absolute;inset:auto 0 -9px 0;height:1px;background:#c9a24a;opacity:.6}
@@ -698,7 +761,7 @@ button.chip{cursor:pointer;font:inherit;font-size:13px}
   --accent:#C9A45C;--accent-ink:#17120A;--accent-soft:#2A2417;--accent2:#B48F48;
   --warn:#E9A25B;--warn-soft:#33240F;--bad:#EA8C7C;--bad-soft:#3A1E19;--ok:#86C9A0;--ok-soft:#16291E;
   --glass:#0A0908;--glass2:#1F1D19;--glass-ink:#F1ECE2;--glass-muted:rgba(241,236,226,.55);--gold:#E3C383;--navy:#0A0908;
-  --p-ol:#e8e2d6;--p-eb:#e0a08d;--p-mg:#93a6ec;--p-rd:#6cc9a3;--p-dn:#d4af5a;
+  --p-ol:#e8e2d6;--p-eb:#e0a08d;--p-mg:#93a6ec;--p-rd:#6cc9a3;--p-dn:#d4af5a;--p-el:#8fb0e6;
   --ui:'Readex Pro','IBM Plex Sans Arabic','Cairo',system-ui,sans-serif;--r:16px;color-scheme:dark}
 
 body{font-family:var(--ui);font-size:15px;line-height:1.55}
@@ -1067,6 +1130,7 @@ const PAGES = [
   {id:'mg',name:'الماجيك',short:'الماجيك',prefix:'MG-',start:7782},
   {id:'rd',name:'الرضوان',short:'الرضوان',prefix:'RD-2026-',start:318},
   {id:'dn',name:'DÎNAR',short:'دينار',prefix:'DN-',start:1001},
+  {id:'el',name:'ELITE PE',short:'إليت',prefix:'EL-',start:1001},
 ];
 const PG = Object.fromEntries(PAGES.map(p=>[p.id,p]));
 const KEY='pagesys-cloud';
@@ -2410,6 +2474,9 @@ const famOf=l=>{const p=l.pid&&(S.allProducts||S.products||[]).find(x=>x.id===l.
 const sortL=ls=>{if(!invSortOn())return ls;const fi={},pi={};ls.forEach((l,n)=>{const f=famOf(l),k=l.pid||l.name;if(!(f in fi))fi[f]=n;if(!(k in pi))pi[k]=n});
   return ls.map((l,n)=>({l,n})).sort((a,b)=>fi[famOf(a.l)]-fi[famOf(b.l)]||pi[a.l.pid||a.l.name]-pi[b.l.pid||b.l.name]||(+a.l.price)-(+b.l.price)||a.n-b.n).map(x=>x.l)};
 const mergeL=ls=>{const m=[],k={};ls.forEach(l=>{const key=(l.pid||l.name)+'|'+l.price;if(k[key])k[key].qty=+k[key].qty+ +l.qty;else{k[key]={...l,qty:+l.qty};m.push(k[key])}});return sortL(m)};
+/* ELITE PE: monogram redrawn as vector from the brand's label photo (replace with the original artwork when available) */
+const EL_MARK=(h,c='#1f3b73',sw=6)=>`<svg viewBox="0 0 120 142" height="${h}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-label="Elite PE"><circle cx="54" cy="68" r="36"/><path d="M60 28V130M47 130H73M18 68H60M44 15C92 4 114 50 88 80"/></svg>`;
+const EL_LOGO=(h,c='#1f3b73')=>`<div class="ellogo" style="color:${c}">${EL_MARK(h,c)}<div class="w">ELITE PE</div><div class="s">PREMIUM PERFUMES</div></div>`;
 function tpl(i){
   const c=i.cust,D=`<bdi dir="ltr">${dshow(i.date)}</bdi>`,pcs=invPcs(i),sub=invSub(i),tot=invTot(i),sh=+i.ship||0,pv=+i.prev||0;
   const rows=(num)=>mergeL(i.lines).map((l,k)=>`<tr>${num?`<td class="nn">${k+1}</td>`:''}<td class="it">${esc(l.name)}</td><td>${l.qty}</td><td>${fmt(l.price)}</td><td>${fmt(l.qty*l.price)}</td></tr>`).join('');
@@ -2432,6 +2499,16 @@ function tpl(i){
    <table class="items"><thead><tr><th class="nn">#</th><th class="it">البيان</th><th>كمية</th><th>السعر</th><th>المبلغ</th></tr></thead><tbody>${rows(1)}</tbody><tfoot><tr class="tf"><td></td><td class="it">الإجمالي</td><td>${pcs}</td><td></td><td>${fmt(sub)}</td></tr></tfoot></table>
    <div class="bottom"><div class="pcs"><b>${pcs}</b><small>إجمالي القطع</small></div><div class="sum"><div><span>المجموع</span><span>${fmt(sub)}</span></div><div><span>مصاريف الشحن</span><span>${fmt(sh)}</span></div><div class="${part||pv>0?'':'g'}"><span>الصافي</span><span>${fmt(tot)} ج.م</span></div>${sum2('g')}</div></div>
    <footer>الماجيك — ريحة تفضل معاك</footer></section>`;
+  if(i.page==='el') return `<section class="a4 t-el"><div class="band"><div class="wmk">${EL_MARK(380,'#fff',4)}</div>
+    <div class="ettl"><h1 class="${i.quote?'q':''}">${i.quote?'عرض سعر':'فاتورة'}</h1><div class="no"><i>رقم</i><b dir="ltr">${esc(i.no)}</b></div></div>
+    <div class="lg">${EL_MARK(92,'#fff')}<div><div class="w">ELITE PE</div><div class="s">PREMIUM PERFUMES</div></div></div></div>
+   <div class="rib">${D}</div>
+   <div class="body"><div class="cust"><div><small>العميل</small><b>${esc(c.name)}</b></div><div><small>الهاتف</small><b class="n" dir="ltr">${ph}</b></div><div><small>العنوان</small><b>${esc(c.addr)}</b></div></div>
+   <table class="items"><thead><tr><th class="nn">#</th><th class="it">الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${mergeL(i.lines).map((l,k)=>`<tr><td class="nn"><span>${k+1}</span></td><td class="it">${esc(l.name)}</td><td class="n">${l.qty}</td><td class="n">${fmt(l.price)}</td><td class="n t">${fmt(l.qty*l.price)}</td></tr>`).join('')}</tbody></table>
+   ${mini2?`<div class="eex">${mini2}</div>`:''}
+   <div class="elbar"><div class="ec"><small>عدد القطع</small><b>${pcs}</b></div><div class="ec"><small>المجموع</small><b>${fmt(sub)}</b></div><div class="ec"><small>الشحن</small><b>${fmt(sh)}</b></div>
+    <div class="eg"><small>${part?'المتبقي المطلوب':'الإجمالي المطلوب'}<br>جنيه مصري</small><b>${fmt(part?rm:tot+pv)}</b></div></div></div>
+   <footer><span>شكراً لثقتك في Elite PE</span><span class="lat">ELITE PE · PREMIUM PERFUMES</span></footer></section>`;
   if(i.page==='dn') return `<section class="a4 t-dn"><div class="hd"><img src="${DINAR}" alt="DÎNAR"><div class="doc"><h1>${i.quote?'عرض سعر':'فاتورة'}</h1><span class="n">N° ${esc(i.no)}</span><small>${D}</small></div></div>
    <div class="body"><div class="cust"><div><small>Client · العميل</small><b>${esc(c.name)}</b></div><div><small>Phone · الهاتف</small><b>${ph}</b></div><div class="w"><small>Address · العنوان</small><b>${esc(c.addr)}</b></div></div>
    <table class="items"><thead><tr><th class="nn">#</th><th class="it">الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${rows(1)}</tbody><tfoot><tr class="tf"><td></td><td class="it">الإجمالي</td><td>${pcs}</td><td></td><td>${fmt(sub)}</td></tr></tfoot></table>
@@ -3147,7 +3224,7 @@ function plItems(page){
 const byBrand=(L,sortItems)=>{const m=new Map();L.forEach(x=>{if(!m.has(x.b))m.set(x.b,[]);m.get(x.b).push(x)});return [...m.entries()].map(([b,l])=>({b,l:sortItems?l.sort(sortItems):l}))};
 const arCmp=(a,b)=>a.n.localeCompare(b.n,'ar');
 /* ---------- price tiers: per-page names, price list band, invoice helper, owner settings ---------- */
-const TIERN={ol:['أسعار القائمة','الشريحة الفضية','الشريحة الذهبية','الشريحة البلاتينية','شريحة كبار التجار'],
+const TIERN={el:['Classic','Select','Prestige','Signature','Elite'],ol:['أسعار القائمة','الشريحة الفضية','الشريحة الذهبية','الشريحة البلاتينية','شريحة كبار التجار'],
   eb:['الأسعار الأساسية','فئة A','فئة B','فئة C','فئة D'],
   dn:['La Collection','Bronze','Silver','Gold','Elite'],
   mg:['السعر الأساسي','جملة 1','جملة 2','جملة 3','جملة 4'],
@@ -3226,6 +3303,13 @@ function priceListHTML(page,T){
       ${i===0?band:''}<div class="bd">${c.map(x=>`<div class="col">${x.join('')}</div>`).join('')}</div>
       <div class="ft"><span>الرضوان لعطور الجملة</span><span>ص ${arNum(i+1)} من ${arNum(N)}</span></div></section>`).join('');
   }
+  if(page==='el'){ // bold navy band with a diagonal cut, red date ribbon, brand pills in two columns
+    const G=byBrand(L,arCmp).sort((a,b)=>b.l.length-a.l.length).map(g=>({head:`<div class="gh"><span>${esc(g.b)}</span><small>${g.l.length}</small></div>`,b:g.b,items:g.l.map(x=>`<div class="it"><span class="nm">${esc(x.n)}</span><b>${fmt(x.pr)}</b></div>`)}));
+    const P=plFlow(G,2,26,46,H-204-14-46-8-TB,H-84-14-46-8,g=>`<div class="gh"><span>${esc(g.b)}</span><small>تابع</small></div>`);const N=P.length;
+    return P.map((c,i)=>`<section class="plp pl-el">${i===0?`<div class="hd big"><div class="wmk">${EL_MARK(330,'#fff',4)}</div><div class="ettl"><h1>قائمة الأسعار</h1><div class="rib">${d}</div></div><div class="lg">${EL_MARK(80,'#fff')}<div><div class="w">ELITE PE</div><div class="s">PREMIUM PERFUMES</div></div></div></div>`:`<div class="hd sm"><div class="ettl">قائمة الأسعار</div><div class="lg">${EL_MARK(38,'#fff')}<div class="w">ELITE PE</div></div></div>`}
+      ${i===0?band:''}<div class="bd">${c.map(x=>`<div class="col">${x.join('')}</div>`).join('')}</div>
+      <div class="ft"><span>ELITE PE · PREMIUM PERFUMES</span><b>${String(i+1).padStart(2,'0')} / ${String(N).padStart(2,'0')}</b></div></section>`).join('');
+  }
   // dn — luxury: brands A→Z (latin first), serif, roman page numbers
   const G=byBrand(L,arCmp).sort((a,b)=>a.b.localeCompare(b.b)).map(g=>({head:`<div class="gh">${esc(g.b)}</div>`,b:g.b,items:g.l.map(x=>`<div class="it"><span class="nm">${esc(x.n)}</span><i></i><b>${fmt(x.pr)}</b></div>`)}));
   const P=plFlow(G,2,25,40,H-196-8-26-44-6-TB,H-62-8-26-44-6,g=>`<div class="gh">${esc(g.b)}</div>`);
@@ -3245,7 +3329,7 @@ async function startOrderPage(token){
   let cart={};try{cart=JSON.parse(localStorage.getItem('cart-'+token)||'{}')}catch(e){}
   OP={token,pin,cat,cart,q:'',brand:cat.products.some(p=>p.mine)?'__mine':'',step:'shop',done:null,cust:{name:'',phone:'',addr:''},note:'',extra:''};
   document.title=cat.page.name;$('#boot').hidden=true;$('#orderApp').hidden=false;
-  document.documentElement.style.setProperty('--pc',({ol:'#111111',eb:'#b5735f',mg:'#1d2b5e',rd:'#1d6a4e',dn:'#1a1a1a'})[cat.page.id]||'#0d5a53');drawOP();
+  document.documentElement.style.setProperty('--pc',({ol:'#111111',eb:'#b5735f',mg:'#1d2b5e',rd:'#1d6a4e',dn:'#1a1a1a',el:'#1f3b73'})[cat.page.id]||'#0d5a53');drawOP();
 }
 function drawPin(token,g){
   const msg=g.why==='badpin'?`الرقم السري غلط${g.left!=null?` · فاضل ${g.left} محاولات`:''}`:g.why==='locked'?`اتقفل اللينك مؤقتًا بسبب محاولات غلط. جرّب بعد ${g.mins} دقيقة`:'';
@@ -3371,7 +3455,7 @@ document.addEventListener('click',async e=>{
     const ok=await act(()=>q(sb.rpc('remove_product',{p_id:p.id})),`اتمسح "${p.name}" (الفواتير القديمة زي ما هي)`);if(ok){$('#modal').hidden=true;await loadAll();render()}return}
   if(x==='pRestore'){const ok=await act(()=>q(sb.rpc('restore_product',{p_id:id})),'اتسترجع الصنف');if(ok){await loadAll();render()}return}
   if(x==='pEditSave')return pEditSave(id);
-  if(x==='plPrint'){const page=myPage()||$('#plP')?.value||'ol';const T={ol:'THE OUTLET - Prices',eb:'Imma Bloom - مختارات العطور',mg:'الماجيك - كتالوج الأسعار',rd:'الرضوان - أسعار الجملة',dn:'DINAR - La Collection'};const tv=+($('#plT')?.value||0);if(tv){act(()=>q(sb.rpc('tier_pricelist',{p_page:page,p_tier:tv}))).then(R=>{if(!R||!Array.isArray(R))return;if(!R.length){toast('مفيش أصناف ليها سعر في الصفحة دي');return}printHTML(priceListHTML(page,{no:tv,items:R.map(r=>({n:r.name,b:(r.brand||'').trim()||'متنوع',pr:+r.price}))}),`${PG[page].name} - ${tierName(page,tv)}`)});return}return printHTML(priceListHTML(page),T[page]||PG[page].name)}
+  if(x==='plPrint'){const page=myPage()||$('#plP')?.value||'ol';const T={ol:'THE OUTLET - Prices',eb:'Imma Bloom - مختارات العطور',mg:'الماجيك - كتالوج الأسعار',rd:'الرضوان - أسعار الجملة',dn:'DINAR - La Collection',el:'ELITE PE - Price List'};const tv=+($('#plT')?.value||0);if(tv){act(()=>q(sb.rpc('tier_pricelist',{p_page:page,p_tier:tv}))).then(R=>{if(!R||!Array.isArray(R))return;if(!R.length){toast('مفيش أصناف ليها سعر في الصفحة دي');return}printHTML(priceListHTML(page,{no:tv,items:R.map(r=>({n:r.name,b:(r.brand||'').trim()||'متنوع',pr:+r.price}))}),`${PG[page].name} - ${tierName(page,tv)}`)});return}return printHTML(priceListHTML(page),T[page]||PG[page].name)}
   if(x==='invPaySave'){const i=S.invoices.find(v=>v.id===id);const ok=await addPayment(i.custId,+$('#ipAmt').value,$('#ipMth').value,$('#ipNote').value.trim(),i.id);if(ok){render();showInvoice(i.id)}return}
 });
 document.addEventListener('change',e=>{
