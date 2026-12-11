@@ -1163,21 +1163,23 @@ async function all(table,sel,mod){const pk=PKS[table]||['id'];const page=(from,c
   return out}
 /* v83: delta cache — the two heaviest tables are fetched in full once, then only rows changed since the last load */
 const DC={};
-async function allDelta(table,sel,key,activeCol,_re){
-  const ck=sel+'|'+(ME?ME.id:'');let c=DC[table];
+/* opt (speed): {selx, mod} narrows what is fetched, e.g. only the costs of lines that are still active */
+async function allDelta(table,sel,key,activeCol,_re,opt){
+  const selx=(opt&&opt.selx)||'',mod=opt&&opt.mod;
+  const ck=sel+selx+'|'+(ME?ME.id:'');let c=DC[table];
   if(!c||c.ck!==ck){
-    const rows=await all(table,sel+',updated_at',activeCol?x=>x.eq(activeCol,true):null);
+    const rows=await all(table,sel+',updated_at'+selx,activeCol?x=>x.eq(activeCol,true):(mod||null));
     c=DC[table]={ck,m:new Map(rows.map(r=>[r[key],r])),cur:0,full:Date.now()};
     rows.forEach(r=>{const t=Date.parse(r.updated_at)||0;if(t>c.cur)c.cur=t});
     return [...c.m.values()]}
   try{
     if(!activeCol&&Date.now()-c.full>600000)throw new Error('stale');
     const since=new Date(c.cur-120000).toISOString();
-    const ch=await all(table,sel+',updated_at'+(activeCol?','+activeCol:''),x=>x.gt('updated_at',since));
+    const ch=await all(table,sel+',updated_at'+(activeCol?','+activeCol:'')+selx,x=>{x=x.gt('updated_at',since);return mod?mod(x):x});
     ch.forEach(r=>{if(activeCol&&!r[activeCol])c.m.delete(r[key]);else c.m.set(r[key],r);const t=Date.parse(r.updated_at)||0;if(t>c.cur)c.cur=t});
     if(activeCol){const {count,error}=await sb.from(table).select(key,{count:'exact',head:true}).eq(activeCol,true);if(error||count!==c.m.size)throw new Error('drift')}
     return [...c.m.values()];
-  }catch(e){DC[table]=null;if(_re)throw e;return allDelta(table,sel,key,activeCol,true)}
+  }catch(e){DC[table]=null;if(_re)throw e;return allDelta(table,sel,key,activeCol,true,opt)}
 }
 let busy=0;function spin(on){busy+=on?1:-1;document.body.classList.toggle('busy',busy>0)}
 async function loadAll(){
@@ -1193,7 +1195,8 @@ async function loadAll(){
       r!=='stock'?all('customer_prices','customer_id,product_id,price'):[],
       r!=='stock'?all('invoices','*',x=>x.is('deleted_at',null)):[],
       r!=='stock'?allDelta('invoice_lines',r==='owner'?'id,invoice_id,product_id,name,qty,price,pos,grams,grams_actual,mat_done,done_by,done_name,done_at,delivered_at,delivered_name':r==='billing'?'id,invoice_id,product_id,name,qty,price,pos,grams,done_name,done_at,delivered_at,delivered_name':'id,invoice_id,product_id,name,qty,price,pos,grams,done_name,done_at,delivered_at,delivered_name','id','active'):[],
-      r==='owner'?allDelta('invoice_line_costs','line_id,cost','line_id',null):[],
+      /* only the costs of the current lines: 87% of the rows belong to old versions of edited invoices and are never shown */
+      r==='owner'?allDelta('invoice_line_costs','line_id,cost','line_id',null,false,{selx:',invoice_lines!inner()',mod:x=>x.eq('invoice_lines.active',true)}).catch(()=>{DC.invoice_line_costs=null;return allDelta('invoice_line_costs','line_id,cost','line_id',null)}):[],
       all('aliases','key,product_id'),
       ['owner','billing','stock'].includes(r)?q(sb.rpc('recent_purchases',{p_limit:30})):[],
       r!=='stock'?all('payments','id,customer_id,invoice_id,amount,date,method,note,void,created_at'):[],
@@ -3865,7 +3868,15 @@ function vDeliver(){
 }
 /* auto refresh of the queue while working */
 setInterval(async()=>{try{if(!ME||document.hidden||!['work','fulfill','make','deliver'].includes(tab))return;const ae=document.activeElement;if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName))return;if(!$('#modal').hidden)return;
-  const qq=await q(sb.rpc('fulfillment_queue',{p_days:role==='maker'?1:7}));S.queue=(qq||[]).map(x=>({...x,ship:+x.ship||0,paid:+x.paid||0,ret:+x.ret||0,lines:(x.lines||[]).map(l=>({...l,qty:+l.qty,price:+l.price||0,g:l.g==null?null:+l.g}))}));await loadAssign();if(tab==='work'||role==='owner')await loadShort();soft()}catch(e){}},12000);
+  /* speed: the screen is redrawn only when something really changed (or once a minute, for the clocks on it),
+     and shortages are re-read when the queue changed or once a minute, not on every 12s tick */
+  const qq=await q(sb.rpc('fulfillment_queue',{p_days:role==='maker'?1:7}));const k=JSON.stringify(qq),chQ=k!==POLL.q;POLL.q=k;
+  if(chQ)S.queue=(qq||[]).map(x=>({...x,ship:+x.ship||0,paid:+x.paid||0,ret:+x.ret||0,lines:(x.lines||[]).map(l=>({...l,qty:+l.qty,price:+l.price||0,g:l.g==null?null:+l.g}))}));
+  const a0=JSON.stringify(S.assign||[]);await loadAssign();const chA=JSON.stringify(S.assign||[])!==a0;
+  POLL.n=(POLL.n+1)%5;const min=POLL.n===0;let chS=false;
+  if((tab==='work'||role==='owner')&&(chQ||min)){const s0=JSON.stringify([S.short,S.ovr]);await loadShort();chS=JSON.stringify([S.short,S.ovr])!==s0}
+  if(chQ||chA||chS||min)soft()}catch(e){}},12000);
+const POLL={q:'',n:0};
 setInterval(async()=>{try{if(!ME||document.hidden||OP)return;const ae=document.activeElement;if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName))return;if(!$('#modal').hidden)return;if(ME.role==='owner'&&tab!=='team')return;
   const b=JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs);await loadMsgs();if(JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs)!==b)soft()}catch(e){}},30000);
 /* ---------- FOLLOW-UP (عملاء غابوا) ---------- */
