@@ -1272,7 +1272,7 @@ async function loadAll(){
     try{S.earn=['owner','billing','page'].includes(r)?await q(sb.rpc('page_earnings')):null}catch(_){S.earn=null};S.earnDet={};earnLd={};
   }finally{spin(false)}
 }
-async function act(fn,okMsg){try{spin(true);const r=await fn();if(okMsg)toast(okMsg);return r??true}catch(e){toast(errMsg(e));console.error(e);return false}finally{spin(false)}}
+async function act(fn,okMsg){try{spin(true);const r=await fn();if(okMsg)toast(okMsg);return r??true}catch(e){toast(errMsg(e));console.error(e);logErr('act',e,'');return false}finally{spin(false)}}
 const prod=id=>S.products.find(p=>p.id===id)||(S.allProducts||[]).find(p=>p.id===id);
 const cust=id=>S.customers.find(c=>c.id===id);
 function priceFor(st,page,c,pid){
@@ -1285,6 +1285,27 @@ const invPcs=i=>i.lines.reduce((a,l)=>a+ +l.qty,0);
 const invSub=i=>i.lines.reduce((a,l)=>a+l.qty*l.price,0);
 const invTot=i=>invSub(i)+ +(i.ship||0);
 const invProfit=i=>{let p=0,miss=0;i.lines.forEach(l=>{if(l.cost==null)miss++;else p+=l.qty*(l.price-l.cost)});(S.returns||[]).filter(r=>r.invId===i.id).forEach(r=>r.lines.forEach(l=>{if(l.cost!=null)p-=l.qty*(l.price-l.cost)}));return {p,miss}};
+
+/* ---------- v99: error log ----------
+   Failures that used to be swallowed silently are recorded on the server (table client_errors, owner-only) so real
+   bugs can be listed instead of guessed. Not recorded: lost connection, expired session, and the server's own
+   business rules (code P0001, e.g. "customer name is required") — those are not bugs.
+   logErr never throws and never blocks: at most 15 different errors per hour per device. */
+const APPV='99';
+const ERRQ={seen:new Set(),n:0,t0:Date.now()};
+function logErr(kind,e,where){try{
+  if(typeof ME==='undefined'||!ME||e==null)return;
+  const msg=String((e&&(e.message||e.details||e.hint))||e).slice(0,500);
+  if(!msg||(e&&(e.name==='AbortError'||e.name==='TimeoutError'||e.code==='P0001')))return;
+  if(/failed to fetch|networkerror|load failed|network request|aborted|timed? ?out|err_internet|err_network|err_connection|fetch failed|jwt expired|ResizeObserver loop/i.test(msg))return;
+  const now=Date.now();if(now-ERRQ.t0>3600e3){ERRQ.t0=now;ERRQ.n=0;ERRQ.seen.clear()}
+  const key=kind+'|'+(where||'')+'|'+msg;if(ERRQ.seen.has(key)||ERRQ.n>=15)return;ERRQ.seen.add(key);ERRQ.n++;
+  let t='';try{t=String(tab||'')}catch(_){}
+  const src=String((e&&e.stack)||'').split('\n').slice(0,4).join(' | ').slice(0,400);
+  sb.rpc('log_client_error',{p:{kind,msg,src,where:String(where||''),tab:t,code:String((e&&e.code)||''),ver:APPV,ua:String(navigator.userAgent||'').slice(0,180),on:navigator.onLine!==false}}).then(()=>{},()=>{});
+}catch(_){}}
+window.addEventListener('error',ev=>logErr('js',ev.error||ev.message,String(ev.filename||'').split('/').pop()+':'+(ev.lineno||0)));
+window.addEventListener('unhandledrejection',ev=>logErr('promise',ev.reason,''));
 
 /* ---------- roles ---------- */
 let role='owner';
@@ -1870,8 +1891,8 @@ async function saveInvoice(){
   const oldPrev=wasEdit?(S.invoices.find(x=>x.id===D.editId)?.prev||0):0;const total=r2(D.lines.reduce((a,l)=>a+(+l.qty)*(+l.price),0)+(+D.ship||0)+(+D.prev||0));const paid=wasEdit?0:r2(Math.min(D.paid??total,total));const editCur=wasEdit?r2(invPays(D.editId).reduce((a,p)=>a+p.amount,0)):0;const editTarget=wasEdit&&D.paid!=null?r2(Math.min(D.paid,total)):editCur;const editInv=D.editId;const method=D.payMethod||'cash';const fromOrder=D.fromOrder;
   const r=await act(()=>q(sb.rpc('save_invoice',payload)));
   saving=false;if(!r)return;
-  if(D.fromQuote){try{await q(sb.from('quotes').update({status:'converted',invoice_id:r.id}).eq('id',D.fromQuote))}catch(e){}}
-  if((S.ready||[]).some(x=>x.qty>0&&D.lines.some(l=>l.pid===x.pid))){try{const n=await q(sb.rpc('ready_alloc',{p_inv:r.id}));if(+n>0)window.afRdy=+n}catch(e){}}
+  if(D.fromQuote){try{await q(sb.from('quotes').update({status:'converted',invoice_id:r.id}).eq('id',D.fromQuote))}catch(e){logErr('quiet',e,'05.1')}}
+  if((S.ready||[]).some(x=>x.qty>0&&D.lines.some(l=>l.pid===x.pid))){try{const n=await q(sb.rpc('ready_alloc',{p_inv:r.id}));if(+n>0)window.afRdy=+n}catch(e){logErr('quiet',e,'05.2')}}
   if((+D.prev||0)>0||oldPrev>0){try{await q(sb.rpc('set_invoice_prev',{p_id:r.id,p_amount:+D.prev||0}))}catch(e){toast('الفاتورة اتحفظت بس الرصيد السابق متسجلش: '+errMsg(e))}}
   try{D.lines.forEach(l=>{if(l.pid&&l.raw&&tight(l.raw)!==tight(prod(l.pid)?.name||''))learn(l.raw,l.pid)})}catch(e){}
   const vc=dCust();if(vc&&vc.type==='vip'&&can('prices')&&D.saveSpecial!==false){const up=[];const seen=new Set();D.lines.forEach(l=>{if(!l.pid||seen.has(l.pid)||!(+l.price>0))return;seen.add(l.pid);if((vc.special||{})[l.pid]!==+l.price)up.push({customer_id:vc.id,product_id:l.pid,price:+l.price})});
@@ -1884,7 +1905,7 @@ async function saveInvoice(){
       for(const p of ps){if(voided>=need)break;await q(sb.from('payments').update({void:true,note:((p.note||'')+' (اتلغت من تعديل الفاتورة)').trim()}).eq('id',p.id));voided=r2(voided+p.amount)}
       const back=r2(voided-need);if(back>0)await q(sb.from('payments').insert({customer_id:r.customer_id,invoice_id:r.id,amount:back,method,note:'باقي دفعة بعد تعديل الفاتورة'}))}
   }catch(e){toast('الفاتورة اتحفظت بس المدفوع متعدلش: '+errMsg(e))}}
-  if(fromOrder){try{await q(sb.from('orders').update({status:'done',invoice_id:r.id}).eq('id',fromOrder))}catch(e){}}
+  if(fromOrder){try{await q(sb.from('orders').update({status:'done',invoice_id:r.id}).eq('id',fromOrder))}catch(e){logErr('quiet',e,'05.3')}}
   await loadAll();newDraft(D.page);render();showInvoice(r.id);
   const dueNew=!wasEdit?(S.invoices.find(x=>x.id===r.id)||{}).due:null;
   toast((wasEdit?'اتحفظ التعديل':'اتحفظت الفاتورة')+(dueNew?` · ⏱ معاد التسليم المتوقع ${dshow(dueNew)}`:'')+(window.afShortN?` · ${window.afShortN} صنف ناقص اتضاف لقايمة مطلوب من السوق`:'')+(window.afSpN?` · اتحفظ ${window.afSpN} سعر خاص للعميل`:'')+(window.afRdy?` · 🧴 ${window.afRdy} قطعة اتسحبت من الجاهز`:''));window.afShortN=0;window.afSpN=0;window.afRdy=0;
@@ -2581,7 +2602,7 @@ window.addEventListener('resize',fitA4);
 /* logout that always works (also offline / inside the installed app) */
 async function doLogout(){
   try{spin(true)}catch(e){}
-  try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,2500))])}catch(e){logErr('quiet',e,'09.1')}
   try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')||k.includes('auth-token')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   try{sessionStorage.clear()}catch(e){}
   ME=null;location.replace(location.pathname+'?out='+Date.now());
@@ -2783,9 +2804,9 @@ async function saveCustomer(c){
 let USERS=null;
 const RN={owner:'مالك (كل حاجة)',billing:'حساب الفواتير',stock:'موظف المخزن',maker:'عامل تصنيع',page:'صاحب صفحة'};
 async function fnUsers(body){
-  async function call(){const {data:{session}}=await sb.auth.getSession();const h=session?{Authorization:'Bearer '+session.access_token}:{};const {data,error}=await sb.functions.invoke('admin-users',{body,headers:h});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(_){}const e=new Error(m);e.code=m;throw e}if(data&&data.error){const e=new Error(data.error);e.code=data.error;throw e}return data}
+  async function call(){const {data:{session}}=await sb.auth.getSession();const h=session?{Authorization:'Bearer '+session.access_token}:{};const {data,error}=await sb.functions.invoke('admin-users',{body,headers:h});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){logErr('quiet',e,'11.1')}const e=new Error(m);e.code=m;throw e}if(data&&data.error){const e=new Error(data.error);e.code=data.error;throw e}return data}
   try{return await call()}catch(e){
-    if(e.code==='not_signed_in'){const {data,error}=await sb.auth.refreshSession();if(!error&&data&&data.session){try{return await call()}catch(e2){if(e2.code!=='not_signed_in')throw e2}}toast('الجلسة انتهت، سجّل دخول تاني');try{await sb.auth.signOut()}catch(_){}setTimeout(()=>location.reload(),900);throw new Error('الجلسة انتهت، سجّل دخول تاني')}
+    if(e.code==='not_signed_in'){const {data,error}=await sb.auth.refreshSession();if(!error&&data&&data.session){try{return await call()}catch(e2){if(e2.code!=='not_signed_in')throw e2}}toast('الجلسة انتهت، سجّل دخول تاني');try{await sb.auth.signOut()}catch(e){logErr('quiet',e,'11.2')}setTimeout(()=>location.reload(),900);throw new Error('الجلسة انتهت، سجّل دخول تاني')}
     throw e}
 }
 async function loadUsers(){try{USERS=(await fnUsers({action:'list'})).users}catch(e){USERS=[];toast(errMsg(e))}render()}
@@ -3326,7 +3347,7 @@ let OP=null;
 async function startOrderPage(token){
   $('#boot').hidden=false;$('#login').hidden=true;$('#app').hidden=true;
   let pin='';try{pin=localStorage.getItem('pin-'+token)||''}catch(e){}
-  let cat=null;try{cat=await q(sb.rpc('get_order_catalog',{p_token:token,p_pin:pin||null}))}catch(e){}
+  let cat=null;try{cat=await q(sb.rpc('get_order_catalog',{p_token:token,p_pin:pin||null}))}catch(e){logErr('quiet',e,'18.1')}
   if(!cat){$('#boot').textContent='اللينك ده مش شغال. كلّم البائع يبعتلك لينك جديد.';return}
   if(cat.locked){$('#boot').hidden=true;$('#orderApp').hidden=false;return drawPin(token,cat)}
   let cart={};try{cart=JSON.parse(localStorage.getItem('cart-'+token)||'{}')}catch(e){}
@@ -3712,7 +3733,7 @@ let wkMode='orders';
 async function loadShort(){try{const [a,b]=await Promise.all([q(sb.rpc('short_lines')),q(sb.rpc('list_overrides'))]);S.short=a||{};S.ovr=b||[]}catch(e){S.short=S.short||{};S.ovr=S.ovr||[]}}
 const ovrOf=lid=>(S.ovr||[]).find(o=>o.lid===lid);
 let tmAud='work',tmIss=null;const AUDN={work:'العمال والمخزن',page:'الصفحات',all:'الكل'};
-async function loadMsgs(){try{if(!ME)return;if(ME.role==='owner'){S.tmsg=(await q(sb.rpc('team_msgs_status')))||[];try{S.onotes=(await q(sb.rpc('owner_notes_list')))||[]}catch(e){S.onotes=S.onotes||[]}}else{S.msgs=(await q(sb.rpc('my_team_msgs')))||[]}}catch(e){}}
+async function loadMsgs(){try{if(!ME)return;if(ME.role==='owner'){S.tmsg=(await q(sb.rpc('team_msgs_status')))||[];try{S.onotes=(await q(sb.rpc('owner_notes_list')))||[]}catch(e){S.onotes=S.onotes||[]}}else{S.msgs=(await q(sb.rpc('my_team_msgs')))||[]}}catch(e){logErr('quiet',e,'23.1')}}
 function noteBar(){if(!ME||ME.role!=='owner')return '';const L=Array.isArray(S.onotes)?S.onotes:[];if(!L.length)return '';const RN={page:'صفحة',billing:'حسابات',stock:'مخزن',maker:'تصنيع'};
   return `<div class="tmb" role="status"><div class="h"><span>📨 رسايل من الفريق عن طريق المساعد (${L.length})</span>${L.length>1?'<button class="btn sm" data-x="plNote" data-id="">✓ قريت الكل</button>':''}</div>${L.slice(0,6).map(n=>`<div class="onote"><div><b>${esc(n.name||'موظف')}</b> <small>${RN[n.role]||''} · ${tAgo(n.at)}</small><div class="b">${esc(n.body)}</div></div><button class="go done" data-x="plNote" data-id="${n.id}">✓ قريت</button></div>`).join('')}${L.length>6?`<small class="sub">و${L.length-6} كمان</small>`:''}</div>`}
 function msgBar(){if(!ME||ME.role==='owner'||!(S.msgs||[]).length)return '';const m=S.msgs[0],n=S.msgs.length;
@@ -3878,7 +3899,7 @@ setInterval(async()=>{try{if(!ME||document.hidden||!['work','fulfill','make','de
   if(chQ||chA||chS||min)soft()}catch(e){}},12000);
 const POLL={q:'',n:0};
 setInterval(async()=>{try{if(!ME||document.hidden||OP)return;const ae=document.activeElement;if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName))return;if(!$('#modal').hidden)return;if(ME.role==='owner'&&tab!=='team')return;
-  const b=JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs);await loadMsgs();if(JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs)!==b)soft()}catch(e){}},30000);
+  const b=JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs);await loadMsgs();if(JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs)!==b)soft()}catch(e){logErr('quiet',e,'23.2')}},30000);
 /* ---------- FOLLOW-UP (عملاء غابوا) ---------- */
 let fuAll=false,fuPg='';
 function fuList(){
@@ -4034,7 +4055,7 @@ async function siSave(){const t=siTot();
   const ok=await act(async()=>{let path=null;
     if(SI.img){path=`${ME.id}/${crypto.randomUUID()}.${(SI.img.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')}`;const {error}=await sb.storage.from('supplier-invoices').upload(path,SI.img,{contentType:SI.img.type||'image/jpeg'});if(error)throw error}
     const siId=await q(sb.rpc('save_supplier_invoice_full',{p_supplier:SI.sup,p_date:SI.date||today(),p_number:SI.no.trim(),p_lines:L.map(l=>{const mm=siMat(l.name),pp=mm?null:siProd(l.name);return {material_id:mm?.id||null,product_id:pp?.id||null,name:l.name.trim(),qty:+l.qty,unit:pp?'pc':l.unit,price:+l.price}}),p_discount:+SI.disc||0,p_method:SI.method,p_note:SI.note.trim(),p_image:path}));
-    if(SI.ord&&siId){try{await q(sb.rpc('set_supplier_ordered',{p_invoice:siId,p_date:SI.ord}))}catch(e){}}
+    if(SI.ord&&siId){try{await q(sb.rpc('set_supplier_ordered',{p_invoice:siId,p_date:SI.ord}))}catch(e){logErr('quiet',e,'25.1')}}
     const al=L.filter(l=>l.raw).map(l=>{const mm=siMat(l.name),pp=mm?null:siProd(l.name);return {key:tight(l.raw),product_id:pp?.id||null,material_id:mm?.id||null}}).filter(a=>a.key.length>=2&&(a.product_id||a.material_id));
     const uq=Object.values(Object.fromEntries(al.map(a=>[a.key,a])));if(uq.length){try{await q(sb.from('sup_aliases').upsert(uq,{onConflict:'key'}))}catch(e){console.warn('aliases',e)}}},'اتسجلت الفاتورة واتضافت للمخزن');
   if(ok){SI=null;$('#modal').hidden=true;await loadAll();render()}}

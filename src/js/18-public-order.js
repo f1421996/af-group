@@ -3,7 +3,7 @@ let OP=null;
 async function startOrderPage(token){
   $('#boot').hidden=false;$('#login').hidden=true;$('#app').hidden=true;
   let pin='';try{pin=localStorage.getItem('pin-'+token)||''}catch(e){}
-  let cat=null;try{cat=await q(sb.rpc('get_order_catalog',{p_token:token,p_pin:pin||null}))}catch(e){}
+  let cat=null;try{cat=await q(sb.rpc('get_order_catalog',{p_token:token,p_pin:pin||null}))}catch(e){logErr('quiet',e,'18.1')}
   if(!cat){$('#boot').textContent='اللينك ده مش شغال. كلّم البائع يبعتلك لينك جديد.';return}
   if(cat.locked){$('#boot').hidden=true;$('#orderApp').hidden=false;return drawPin(token,cat)}
   let cart={};try{cart=JSON.parse(localStorage.getItem('cart-'+token)||'{}')}catch(e){}

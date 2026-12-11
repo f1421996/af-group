@@ -124,7 +124,7 @@ async function loadAll(){
     try{S.earn=['owner','billing','page'].includes(r)?await q(sb.rpc('page_earnings')):null}catch(_){S.earn=null};S.earnDet={};earnLd={};
   }finally{spin(false)}
 }
-async function act(fn,okMsg){try{spin(true);const r=await fn();if(okMsg)toast(okMsg);return r??true}catch(e){toast(errMsg(e));console.error(e);return false}finally{spin(false)}}
+async function act(fn,okMsg){try{spin(true);const r=await fn();if(okMsg)toast(okMsg);return r??true}catch(e){toast(errMsg(e));console.error(e);logErr('act',e,'');return false}finally{spin(false)}}
 const prod=id=>S.products.find(p=>p.id===id)||(S.allProducts||[]).find(p=>p.id===id);
 const cust=id=>S.customers.find(c=>c.id===id);
 function priceFor(st,page,c,pid){

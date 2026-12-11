@@ -242,8 +242,8 @@ async function saveInvoice(){
   const oldPrev=wasEdit?(S.invoices.find(x=>x.id===D.editId)?.prev||0):0;const total=r2(D.lines.reduce((a,l)=>a+(+l.qty)*(+l.price),0)+(+D.ship||0)+(+D.prev||0));const paid=wasEdit?0:r2(Math.min(D.paid??total,total));const editCur=wasEdit?r2(invPays(D.editId).reduce((a,p)=>a+p.amount,0)):0;const editTarget=wasEdit&&D.paid!=null?r2(Math.min(D.paid,total)):editCur;const editInv=D.editId;const method=D.payMethod||'cash';const fromOrder=D.fromOrder;
   const r=await act(()=>q(sb.rpc('save_invoice',payload)));
   saving=false;if(!r)return;
-  if(D.fromQuote){try{await q(sb.from('quotes').update({status:'converted',invoice_id:r.id}).eq('id',D.fromQuote))}catch(e){}}
-  if((S.ready||[]).some(x=>x.qty>0&&D.lines.some(l=>l.pid===x.pid))){try{const n=await q(sb.rpc('ready_alloc',{p_inv:r.id}));if(+n>0)window.afRdy=+n}catch(e){}}
+  if(D.fromQuote){try{await q(sb.from('quotes').update({status:'converted',invoice_id:r.id}).eq('id',D.fromQuote))}catch(e){logErr('quiet',e,'05.1')}}
+  if((S.ready||[]).some(x=>x.qty>0&&D.lines.some(l=>l.pid===x.pid))){try{const n=await q(sb.rpc('ready_alloc',{p_inv:r.id}));if(+n>0)window.afRdy=+n}catch(e){logErr('quiet',e,'05.2')}}
   if((+D.prev||0)>0||oldPrev>0){try{await q(sb.rpc('set_invoice_prev',{p_id:r.id,p_amount:+D.prev||0}))}catch(e){toast('الفاتورة اتحفظت بس الرصيد السابق متسجلش: '+errMsg(e))}}
   try{D.lines.forEach(l=>{if(l.pid&&l.raw&&tight(l.raw)!==tight(prod(l.pid)?.name||''))learn(l.raw,l.pid)})}catch(e){}
   const vc=dCust();if(vc&&vc.type==='vip'&&can('prices')&&D.saveSpecial!==false){const up=[];const seen=new Set();D.lines.forEach(l=>{if(!l.pid||seen.has(l.pid)||!(+l.price>0))return;seen.add(l.pid);if((vc.special||{})[l.pid]!==+l.price)up.push({customer_id:vc.id,product_id:l.pid,price:+l.price})});
@@ -256,7 +256,7 @@ async function saveInvoice(){
       for(const p of ps){if(voided>=need)break;await q(sb.from('payments').update({void:true,note:((p.note||'')+' (اتلغت من تعديل الفاتورة)').trim()}).eq('id',p.id));voided=r2(voided+p.amount)}
       const back=r2(voided-need);if(back>0)await q(sb.from('payments').insert({customer_id:r.customer_id,invoice_id:r.id,amount:back,method,note:'باقي دفعة بعد تعديل الفاتورة'}))}
   }catch(e){toast('الفاتورة اتحفظت بس المدفوع متعدلش: '+errMsg(e))}}
-  if(fromOrder){try{await q(sb.from('orders').update({status:'done',invoice_id:r.id}).eq('id',fromOrder))}catch(e){}}
+  if(fromOrder){try{await q(sb.from('orders').update({status:'done',invoice_id:r.id}).eq('id',fromOrder))}catch(e){logErr('quiet',e,'05.3')}}
   await loadAll();newDraft(D.page);render();showInvoice(r.id);
   const dueNew=!wasEdit?(S.invoices.find(x=>x.id===r.id)||{}).due:null;
   toast((wasEdit?'اتحفظ التعديل':'اتحفظت الفاتورة')+(dueNew?` · ⏱ معاد التسليم المتوقع ${dshow(dueNew)}`:'')+(window.afShortN?` · ${window.afShortN} صنف ناقص اتضاف لقايمة مطلوب من السوق`:'')+(window.afSpN?` · اتحفظ ${window.afSpN} سعر خاص للعميل`:'')+(window.afRdy?` · 🧴 ${window.afRdy} قطعة اتسحبت من الجاهز`:''));window.afShortN=0;window.afSpN=0;window.afRdy=0;

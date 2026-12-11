@@ -23,9 +23,9 @@ async function saveCustomer(c){
 let USERS=null;
 const RN={owner:'مالك (كل حاجة)',billing:'حساب الفواتير',stock:'موظف المخزن',maker:'عامل تصنيع',page:'صاحب صفحة'};
 async function fnUsers(body){
-  async function call(){const {data:{session}}=await sb.auth.getSession();const h=session?{Authorization:'Bearer '+session.access_token}:{};const {data,error}=await sb.functions.invoke('admin-users',{body,headers:h});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(_){}const e=new Error(m);e.code=m;throw e}if(data&&data.error){const e=new Error(data.error);e.code=data.error;throw e}return data}
+  async function call(){const {data:{session}}=await sb.auth.getSession();const h=session?{Authorization:'Bearer '+session.access_token}:{};const {data,error}=await sb.functions.invoke('admin-users',{body,headers:h});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){logErr('quiet',e,'11.1')}const e=new Error(m);e.code=m;throw e}if(data&&data.error){const e=new Error(data.error);e.code=data.error;throw e}return data}
   try{return await call()}catch(e){
-    if(e.code==='not_signed_in'){const {data,error}=await sb.auth.refreshSession();if(!error&&data&&data.session){try{return await call()}catch(e2){if(e2.code!=='not_signed_in')throw e2}}toast('الجلسة انتهت، سجّل دخول تاني');try{await sb.auth.signOut()}catch(_){}setTimeout(()=>location.reload(),900);throw new Error('الجلسة انتهت، سجّل دخول تاني')}
+    if(e.code==='not_signed_in'){const {data,error}=await sb.auth.refreshSession();if(!error&&data&&data.session){try{return await call()}catch(e2){if(e2.code!=='not_signed_in')throw e2}}toast('الجلسة انتهت، سجّل دخول تاني');try{await sb.auth.signOut()}catch(e){logErr('quiet',e,'11.2')}setTimeout(()=>location.reload(),900);throw new Error('الجلسة انتهت، سجّل دخول تاني')}
     throw e}
 }
 async function loadUsers(){try{USERS=(await fnUsers({action:'list'})).users}catch(e){USERS=[];toast(errMsg(e))}render()}

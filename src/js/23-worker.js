@@ -11,7 +11,7 @@ let wkMode='orders';
 async function loadShort(){try{const [a,b]=await Promise.all([q(sb.rpc('short_lines')),q(sb.rpc('list_overrides'))]);S.short=a||{};S.ovr=b||[]}catch(e){S.short=S.short||{};S.ovr=S.ovr||[]}}
 const ovrOf=lid=>(S.ovr||[]).find(o=>o.lid===lid);
 let tmAud='work',tmIss=null;const AUDN={work:'العمال والمخزن',page:'الصفحات',all:'الكل'};
-async function loadMsgs(){try{if(!ME)return;if(ME.role==='owner'){S.tmsg=(await q(sb.rpc('team_msgs_status')))||[];try{S.onotes=(await q(sb.rpc('owner_notes_list')))||[]}catch(e){S.onotes=S.onotes||[]}}else{S.msgs=(await q(sb.rpc('my_team_msgs')))||[]}}catch(e){}}
+async function loadMsgs(){try{if(!ME)return;if(ME.role==='owner'){S.tmsg=(await q(sb.rpc('team_msgs_status')))||[];try{S.onotes=(await q(sb.rpc('owner_notes_list')))||[]}catch(e){S.onotes=S.onotes||[]}}else{S.msgs=(await q(sb.rpc('my_team_msgs')))||[]}}catch(e){logErr('quiet',e,'23.1')}}
 function noteBar(){if(!ME||ME.role!=='owner')return '';const L=Array.isArray(S.onotes)?S.onotes:[];if(!L.length)return '';const RN={page:'صفحة',billing:'حسابات',stock:'مخزن',maker:'تصنيع'};
   return `<div class="tmb" role="status"><div class="h"><span>📨 رسايل من الفريق عن طريق المساعد (${L.length})</span>${L.length>1?'<button class="btn sm" data-x="plNote" data-id="">✓ قريت الكل</button>':''}</div>${L.slice(0,6).map(n=>`<div class="onote"><div><b>${esc(n.name||'موظف')}</b> <small>${RN[n.role]||''} · ${tAgo(n.at)}</small><div class="b">${esc(n.body)}</div></div><button class="go done" data-x="plNote" data-id="${n.id}">✓ قريت</button></div>`).join('')}${L.length>6?`<small class="sub">و${L.length-6} كمان</small>`:''}</div>`}
 function msgBar(){if(!ME||ME.role==='owner'||!(S.msgs||[]).length)return '';const m=S.msgs[0],n=S.msgs.length;
@@ -177,4 +177,4 @@ setInterval(async()=>{try{if(!ME||document.hidden||!['work','fulfill','make','de
   if(chQ||chA||chS||min)soft()}catch(e){}},12000);
 const POLL={q:'',n:0};
 setInterval(async()=>{try{if(!ME||document.hidden||OP)return;const ae=document.activeElement;if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName))return;if(!$('#modal').hidden)return;if(ME.role==='owner'&&tab!=='team')return;
-  const b=JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs);await loadMsgs();if(JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs)!==b)soft()}catch(e){}},30000);
+  const b=JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs);await loadMsgs();if(JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs)!==b)soft()}catch(e){logErr('quiet',e,'23.2')}},30000);
