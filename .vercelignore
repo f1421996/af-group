@@ -9,3 +9,5 @@ decision/package.json
 decision/package-lock.json
 decision/README.md
 supabase
+src
+build.js

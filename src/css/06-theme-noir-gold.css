@@ -1,0 +1,127 @@
+/* ===== Noir & Gold theme: perfume-house black, gold for money and the one action that moves work forward ===== */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{
+  --bg:#131210;--surface:#1B1A17;--surface2:#161513;--ink:#F1ECE2;--muted:#A49C8D;--line:#2D2A25;--hover:#201E1A;
+  --accent:#C9A45C;--accent-ink:#17120A;--accent-soft:#2A2417;--accent2:#B48F48;
+  --warn:#E9A25B;--warn-soft:#33240F;--bad:#EA8C7C;--bad-soft:#3A1E19;--ok:#86C9A0;--ok-soft:#16291E;
+  --glass:#0A0908;--glass2:#1F1D19;--glass-ink:#F1ECE2;--glass-muted:rgba(241,236,226,.55);--gold:#E3C383;--navy:#0A0908;
+  --p-ol:#e8e2d6;--p-eb:#e0a08d;--p-mg:#93a6ec;--p-rd:#6cc9a3;--p-dn:#d4af5a;--p-el:#8fb0e6;
+  --ui:'Readex Pro','IBM Plex Sans Arabic','Cairo',system-ui,sans-serif;--r:16px;color-scheme:dark}
+
+body{font-family:var(--ui);font-size:15px;line-height:1.55}
+h2{font-size:24px;font-weight:700;letter-spacing:-.2px}
+h3{font-size:16px;font-weight:600}
+.sub,.hint{color:var(--muted)}
+
+/* app bar: bottle-green band; the active tab is cut from the page colour so it reads as a folder tab opening into the page */
+.appbar{background:var(--glass);color:var(--glass-ink);border-bottom:0;padding:12px 16px 0}
+.appname{color:#fff;font-weight:700;font-size:18px;letter-spacing:.2px}
+.appname i{gap:2px}.appname i span{width:5px;height:18px;border-radius:4px}
+.role{color:var(--glass-muted)}.role span#who{color:#fff;font-weight:600}
+.appbar .btn{background:transparent;border-color:rgba(255,255,255,.16);color:var(--glass-ink)}
+.appbar .btn:hover{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.04)}
+.appbar .btn.ghost{border-color:transparent;color:var(--glass-muted)}
+.tabs{gap:2px;margin-top:12px;padding:0}
+.tabs button,.tabs a{color:var(--glass-muted);background:none;border:0;border-radius:12px 12px 0 0;padding:10px 15px 12px;font-weight:500}
+.tabs button:hover,.tabs a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tabs button.on,.tabs a.on{background:var(--bg);color:var(--ink);font-weight:600}
+.tabs .badge{background:var(--gold);color:#1f1300}
+
+@media (min-width:1100px){
+  body{padding-inline-start:268px;padding-inline-end:32px}
+  .appbar{position:fixed;top:0;bottom:0;inset-inline-start:0;width:244px;margin:0;padding:24px 0 18px;padding-inline-start:16px;display:flex;flex-direction:column;gap:22px;z-index:20}
+  .toprow{display:contents}
+  .appname{order:0;font-size:20px;padding-inline-end:16px}
+  .tabs{order:1;flex:1;flex-direction:column;overflow-y:auto;margin:0;gap:2px}
+  .tabs button,.tabs a{text-align:start;border-radius:0;border-start-start-radius:12px;border-end-start-radius:12px;padding:11px 14px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .role{order:2;flex-direction:column;align-items:stretch;gap:6px;padding-inline-end:16px}
+  .role span#who{padding:0 4px 4px;font-size:14px}
+  .role .btn{width:100%;text-align:start}
+  main{padding-top:30px}
+}
+
+/* surfaces */
+.panel,.dk,.tbl{border-radius:var(--r);border-color:var(--line);box-shadow:none}
+.panel{padding:18px}
+textarea,select,input[type=password],input[type=text],input[type=number],input[type=search],input[type=tel],input[type=date]{border-radius:10px;border-color:var(--line);background:var(--surface)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+th{background:var(--surface2);color:var(--muted);font-weight:500;font-size:13px}
+:root[data-theme="light"] th{background:var(--surface2)}
+tbody tr:hover td{background:var(--hover)}
+
+/* buttons: amber is reserved for the one action that moves work forward */
+.btn{border-radius:10px;font-weight:600;background:var(--surface);border-color:var(--line)}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+
+/* chips follow the theme instead of fixed pastels */
+.chip{font-weight:500}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.chip.on{background:var(--glass);color:#fff;border-color:var(--glass)}
+
+/* home: the sales figure sits on bottle green with oil-amber digits; the rest stay quiet */
+.dk{padding:18px 20px}
+.dk::before{top:20px;bottom:auto;height:22px;width:3px}
+.dk b{font-weight:600;font-size:32px;letter-spacing:-.4px}
+.dk small{font-weight:500}
+.dk-i{background:var(--surface2);border-radius:10px}
+.dk.hero,.home-k>.kpi:first-child,.cash-hero{background:var(--glass);color:var(--glass-ink);border:0;box-shadow:none}
+.dk.hero b,.home-k>.kpi:first-child b,.cash-hero b{color:var(--gold)}
+.dk.hero small,.dk.hero .dk-s,.home-k>.kpi:first-child small,.home-k>.kpi:first-child span,.cash-hero small,.cash-hero>span{color:var(--glass-muted)}
+.dk.hero .dk-i,.cash-hero .chip{background:rgba(255,255,255,.08);color:var(--glass-ink)}
+.dk.hero b{font-size:36px}
+.ms{border-radius:12px}.ms b{font-weight:600}
+button.ms:hover,.stkpi .stk:hover{border-color:var(--glass2)}
+.newords{background:var(--accent-soft);color:var(--ink)}.newords b{color:var(--accent2)}
+
+/* invoice totals */
+.sumbar{border-radius:var(--r);box-shadow:0 -8px 24px -14px rgba(15,59,52,.35)}
+.sumgrid .tot{background:var(--glass);border-radius:12px}
+.sumgrid .tot small{color:var(--glass-muted)}.sumgrid .tot b{color:var(--gold);font-weight:600}
+.sumgrid .prof{background:var(--ok-soft);color:var(--ok)}.sumgrid .prof small,.sumgrid .prof b{color:var(--ok)}
+.addbar{background:var(--surface2);border-color:var(--line)}
+.aclist{border-radius:12px;box-shadow:0 14px 34px -12px rgba(15,59,52,.35)}
+.acitem.on,.acitem:hover{background:var(--accent-soft)}
+.fftot .ffcol{background:var(--glass)}.fftot .ffcol b{color:var(--gold)}
+
+/* segmented controls */
+.seg{border-radius:12px;background:var(--surface2)}
+.seg button{font-weight:500}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(15,59,52,.12),inset 0 -3px 0 var(--pc,var(--accent))}
+
+/* worker floor */
+.go.done{background:var(--ok);color:#fff}
+.go.start{background:var(--accent);color:var(--accent-ink)}
+.wcard.mine{border-color:var(--accent)}
+.wbtn.done{border-color:var(--ok)}
+
+/* login */
+.lgside{background:var(--glass)}
+.lgside::after{background:radial-gradient(circle,rgba(243,180,64,.20),transparent 65%)}
+.lgmark span{color:var(--gold)}
+.lgside p{color:var(--glass-muted)}
+.dk::before{display:none}
+.dk.ok .dk-i{background:var(--ok-soft)}.dk.bad .dk-i{background:var(--bad-soft)}.dk.warn .dk-i{background:var(--warn-soft)}
+.dk.ok b{color:var(--ok)}.dk.bad b{color:var(--bad)}
+@media (max-width:640px){.dk{padding:14px}.dk b{font-size:22px}.dk.hero b{font-size:24px}h2{font-size:22px}}
+
+/* Noir & Gold specifics */
+.appbar{border-bottom:1px solid #1f1d19}
+.appname{color:var(--gold);letter-spacing:.4px}
+.tabs button.on,.tabs a.on{color:var(--gold);box-shadow:inset 0 2px 0 var(--accent)}
+@media (min-width:1100px){.appbar{border-bottom:0;border-inline-end:1px solid #1f1d19}.tabs button.on,.tabs a.on{box-shadow:inset -2px 0 0 var(--accent)}}
+.dk.hero,.home-k>.kpi:first-child,.cash-hero{background:linear-gradient(160deg,#1c1913,#0d0c0a);border:1px solid rgba(201,164,92,.45)}
+.dk.hero b,.home-k>.kpi:first-child b,.cash-hero b{font-weight:500}
+.dk.hero .dk-i{background:rgba(201,164,92,.14)}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sumgrid .tot{border:1px solid rgba(201,164,92,.45)}
+.fftot .ffcol{border:1px solid rgba(201,164,92,.35)}
+.go.done{background:var(--ok);color:#0d1a12}
+.lgside{background:#0A0908}
+.lgmark b{color:#F1ECE2}
+.wcard.mine{border-color:var(--accent)}
+th{background:#171613}
