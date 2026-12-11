@@ -1,0 +1,90 @@
+/* v55: invoice item tables — column rules, serial #, aligned numbers, totals row */
+.a4 .items{border-collapse:collapse}
+.a4 .items th,.a4 .items td{font-variant-numeric:tabular-nums lining-nums}
+.a4 .items .nn{width:34px;text-align:center}
+.a4 .items th:nth-last-child(3),.a4 .items td:nth-last-child(3){width:11%;text-align:center}
+.a4 .items th:nth-last-child(2),.a4 .items th:last-child{width:15%;text-align:center}
+.a4 .items td:nth-last-child(2),.a4 .items td:last-child{width:15%;text-align:right;padding-inline-start:12px}
+.a4 .items tfoot td{font-weight:900}
+.a4 .items tfoot .tf td{border-top:2px solid currentColor}
+.a4 .items thead{display:table-header-group}.a4 .items tfoot{display:table-row-group}
+.a4 .items tr{break-inside:avoid;page-break-inside:avoid}
+.t-ol .items{border:2px solid #000}
+.t-ol .items th+th{border-inline-start:1px solid rgba(255,255,255,.4)}
+.t-ol .items td+td{border-inline-start:1.5px solid #000}
+.t-ol .items tfoot .tf td{background:#eee;padding:6px 10px;font-size:15px;border-bottom:0}
+.t-eb .items{border:1.5px solid #b98a6e}
+.t-eb .items th+th{border-inline-start:1px solid #d9b8a6}
+.t-eb .items td+td{border-inline-start:1px solid #e6cfc2}
+.t-eb .items tfoot .tf td{background:#f8ebe4;color:#6b3a26;padding:8px 7px;border-top:2px solid #b98a6e}
+.t-mg .items{border:1.5px solid #141b33}
+.t-mg .items th+th{border-inline-start:1px solid rgba(227,196,127,.35)}
+.t-mg .items td{border-bottom:1px solid #e3e6ef}
+.t-mg .items td+td{border-inline-start:1px solid #d5d9e6}
+.t-mg .items tfoot .tf td{background:#141b33;color:#e3c47f;padding:7px 8px;border-top:0}
+.t-dn .items{border:1.5px solid #c9a24a}
+.t-dn .items th+th{border-inline-start:1px solid rgba(232,207,138,.35)}
+.t-dn .items td+td{border-inline-start:1px solid rgba(201,162,74,.35)}
+.t-dn .items tfoot .tf td{background:#0b0b0b;color:#e8cf8a;padding:9px 8px;border-top:2px solid #c9a24a}
+.a4 .items tfoot .tf td.it{text-align:right}
+@media(pointer:coarse){.btn.sm{min-height:38px}}
+
+/* v84: bottom nav (mobile), grouped side nav (desktop), needs-you panel */
+#bnav{display:none}
+@media(max-width:1099px){
+ body.hasbnav #bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset-inline:0;bottom:0;z-index:40;background:var(--glass,#0A0908);border-top:1px solid var(--glass2,#1F1D19);padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+ #bnav button{background:none;border:0;color:var(--glass-muted,#A49C8D);font:inherit;font-size:12px;font-weight:600;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;position:relative;overflow:hidden;white-space:nowrap;padding:0 2px}
+ #bnav button::before{content:"";width:22px;height:3px;border-radius:4px;background:transparent;flex:none}
+ #bnav button.on{color:var(--gold,#E3C383)}#bnav button.on::before{background:var(--accent)}
+ #bnav .badge{position:absolute;top:2px;inset-inline-end:12%}
+ body.hasbnav #tabs{display:none!important}
+ body.hasbnav #refresh,body.hasbnav #logout,body.hasbnav #pushBtn{display:none!important}
+ body.hasbnav main{padding-bottom:78px}
+ body.hasbnav .sumbar,body.hasbnav .rcft{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+}
+.tabs .tgrp{display:none}
+@media(min-width:1100px){.tabs .tgrp{display:block;padding:14px 14px 4px;font-size:12px;font-weight:600;color:var(--glass-muted,#A49C8D)}}
+.cgrid[hidden]{display:none!important}
+@media(min-width:641px){.dk-row{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+@media(max-width:640px){.dk-row .dk.hero{grid-column:1/-1}}
+.need{display:flex;flex-direction:column}
+.need .nrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:start;cursor:pointer;padding:4px 0;width:100%}
+.need .nrow:hover{background:var(--hover,rgba(255,255,255,.04))}
+.need .nrow small{display:block;color:var(--muted);font-size:13px}
+.need .nrow b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.moregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.moregrid .btn{min-height:46px;text-align:start}
+
+/* v85: UI polish */
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent,#C9A45C);outline-offset:2px}
+.login:not([hidden]){position:fixed;inset:0;margin:0;overflow:auto;z-index:60;background:var(--bg,#0A0908)}
+@media (max-width:640px){
+ .toprow{flex-wrap:nowrap;gap:8px}
+ .appname{flex:none}
+ #userbox{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+ #who{display:none}
+ #main small{font-size:max(12px,.85em)}
+ #userbox .btn.sm{min-width:40px;min-height:40px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
+ #userbox .bl{display:none}
+ .progtbl,.progtbl tbody{display:block}
+ .progtbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+ .progtbl td{display:block;border:0!important;padding:0!important;width:auto!important}
+ .progtbl td:first-child{grid-column:1/-1}
+ .progtbl td:nth-child(2){min-width:0}
+ .tmb .h small{white-space:nowrap}
+}
+@media (max-width:1099px){
+ body.bnav-all #refresh,body.bnav-all #logout,body.bnav-all #pushBtn:not([hidden]){display:inline-flex!important}
+}
+@media (pointer:coarse){.btn.sm,.chip[data-x],.chip[data-f],button.chip{min-height:40px}}
+
+/* decision center entry (owner) */
+.dcard{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r,16px);text-decoration:none;color:var(--ink);
+ background:linear-gradient(135deg,rgba(201,164,92,.20),rgba(201,164,92,.05));border:1px solid rgba(201,164,92,.55);transition:border-color .15s,transform .15s}
+.dcard:hover{border-color:var(--gold,#E3C383);transform:translateY(-1px)}
+.dcard .dc-ic{font-size:28px;line-height:1;flex:none}
+.dcard .dc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dcard .dc-t b{font-size:18px;color:var(--gold,#E3C383)}
+.dcard .dc-t small{font-size:13px;color:var(--muted)}
+.dcard .dc-go{font-size:28px;color:var(--gold,#E3C383);flex:none}
+.tabs a.dclink{color:var(--gold,#E3C383);font-weight:600;border:1px solid rgba(201,164,92,.45);border-radius:12px;margin:10px 10px 4px;justify-content:center}
+@media (max-width:1099px){.tabs a.dclink{display:none}}

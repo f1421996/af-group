@@ -1,0 +1,24 @@
+/* public order page */
+.orderapp{max-width:720px;margin:0 auto;padding-bottom:110px}
+.ophead{margin-inline:-16px;padding:28px 16px 22px;background:var(--pc);color:#fff;text-align:center}
+.ophead h1{margin:0;font-size:28px;font-family:"Reem Kufi","Cairo",sans-serif}.ophead p{margin:6px 0 0;opacity:.85;font-size:14px}
+:root[data-theme="dark"] .ophead,.ophead{color:#fff}
+.opbody{display:flex;flex-direction:column;gap:12px;padding-top:14px}
+#opQ{width:100%;font-size:16px;padding:12px 14px}
+.opbrands{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.opbrands button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;white-space:nowrap;cursor:pointer;font-size:13px}
+.opbrands button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.oplist{display:flex;flex-direction:column;gap:6px}
+.opit{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.opit.in{border-color:var(--accent);background:var(--accent-soft)}
+.opit b{display:block;font-size:15px}.opit small{color:var(--muted);font-size:12px}
+.opp{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.opq{display:flex;align-items:center;gap:4px}.opq button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:18px;cursor:pointer}
+.opq button.add{width:auto;padding:0 12px;font-size:13px;font-weight:600;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.opq input{width:52px;text-align:center;padding:6px 4px}
+.opsum{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.opbar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 -6px 20px rgba(0,0,0,.08);z-index:20}
+.opbar>div{display:flex;flex-direction:column}.opbar small{color:var(--muted)}.opbar b{font-size:20px}
+.opdone{text-align:center;padding:50px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.opdone .ok{width:70px;height:70px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:36px}
+@media (max-width:480px){.opit{grid-template-columns:1fr auto}.opit .opq{grid-column:1/-1;justify-content:flex-end}}

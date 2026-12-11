@@ -1,0 +1,25 @@
+/* ---------- privacy (PIN) ---------- */
+.pvw{display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.pvm{filter:blur(7px);user-select:none;-webkit-user-select:none;opacity:.85;transition:filter .2s}
+.pvw:hover .pvm{filter:blur(6px)}
+.pvl{font-style:normal;font-size:13px;line-height:1;opacity:.9}
+td .pvl,.dk-s .pvl,summary .pvl{display:none}
+.pvr{animation:pvIn .45s ease both}
+@keyframes pvIn{from{filter:blur(7px);opacity:.4}to{filter:none;opacity:1}}
+#pvBtn.on{border-color:var(--ok);color:var(--ok)}
+.pvpad{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.pvbox{width:100%;max-width:320px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 60px -20px rgba(0,0,0,.7);animation:pvUp .22s ease both}
+@keyframes pvUp{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.pvbox h3{margin:0;font-size:18px;text-align:center}.pvbox .hint{margin:0;text-align:center;min-height:18px}
+.pvic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:var(--accent-soft)}
+.pvdots{display:flex;gap:14px;direction:ltr}.pvdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);transition:.15s}
+.pvdots i.f{background:var(--accent);border-color:var(--accent);transform:scale(1.1)}
+.pvdots.err{animation:pvSh .35s}.pvdots.err i{border-color:var(--bad)}
+@keyframes pvSh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pvkeys{display:grid;grid-template-columns:repeat(3,64px);gap:10px;direction:ltr}
+.pvkeys button{height:58px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:700 22px var(--ui);cursor:pointer;transition:background .12s,transform .08s}
+.pvkeys button:active{transform:scale(.93);background:var(--accent-soft)}
+.pvkeys button.g{border:0;background:transparent;font-size:14px;color:var(--muted)}
+.pvlinks{display:flex;gap:14px;justify-content:center}.pvlinks button{background:none;border:0;color:var(--muted);font:600 13px var(--ui);cursor:pointer;text-decoration:underline}
+.pvchart{position:relative;display:block;width:100%;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}.pvchart span{position:absolute;inset:0;display:grid;place-items:center;font:700 14px var(--ui)}.ms .pvm,.topl .pvm{font-size:inherit}
+.pvbox input[type=password]{width:100%;text-align:center}
