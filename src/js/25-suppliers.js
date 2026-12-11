@@ -58,7 +58,7 @@ async function siSave(){const t=siTot();
   const ok=await act(async()=>{let path=null;
     if(SI.img){path=`${ME.id}/${crypto.randomUUID()}.${(SI.img.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')}`;const {error}=await sb.storage.from('supplier-invoices').upload(path,SI.img,{contentType:SI.img.type||'image/jpeg'});if(error)throw error}
     const siId=await q(sb.rpc('save_supplier_invoice_full',{p_supplier:SI.sup,p_date:SI.date||today(),p_number:SI.no.trim(),p_lines:L.map(l=>{const mm=siMat(l.name),pp=mm?null:siProd(l.name);return {material_id:mm?.id||null,product_id:pp?.id||null,name:l.name.trim(),qty:+l.qty,unit:pp?'pc':l.unit,price:+l.price}}),p_discount:+SI.disc||0,p_method:SI.method,p_note:SI.note.trim(),p_image:path}));
-    if(SI.ord&&siId){try{await q(sb.rpc('set_supplier_ordered',{p_invoice:siId,p_date:SI.ord}))}catch(e){}}
+    if(SI.ord&&siId){try{await q(sb.rpc('set_supplier_ordered',{p_invoice:siId,p_date:SI.ord}))}catch(e){logErr('quiet',e,'25.1')}}
     const al=L.filter(l=>l.raw).map(l=>{const mm=siMat(l.name),pp=mm?null:siProd(l.name);return {key:tight(l.raw),product_id:pp?.id||null,material_id:mm?.id||null}}).filter(a=>a.key.length>=2&&(a.product_id||a.material_id));
     const uq=Object.values(Object.fromEntries(al.map(a=>[a.key,a])));if(uq.length){try{await q(sb.from('sup_aliases').upsert(uq,{onConflict:'key'}))}catch(e){console.warn('aliases',e)}}},'اتسجلت الفاتورة واتضافت للمخزن');
   if(ok){SI=null;$('#modal').hidden=true;await loadAll();render()}}

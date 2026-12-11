@@ -111,7 +111,7 @@ window.addEventListener('resize',fitA4);
 /* logout that always works (also offline / inside the installed app) */
 async function doLogout(){
   try{spin(true)}catch(e){}
-  try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,2500))])}catch(e){logErr('quiet',e,'09.1')}
   try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')||k.includes('auth-token')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   try{sessionStorage.clear()}catch(e){}
   ME=null;location.replace(location.pathname+'?out='+Date.now());
