@@ -167,6 +167,14 @@ function vDeliver(){
 }
 /* auto refresh of the queue while working */
 setInterval(async()=>{try{if(!ME||document.hidden||!['work','fulfill','make','deliver'].includes(tab))return;const ae=document.activeElement;if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName))return;if(!$('#modal').hidden)return;
-  const qq=await q(sb.rpc('fulfillment_queue',{p_days:role==='maker'?1:7}));S.queue=(qq||[]).map(x=>({...x,ship:+x.ship||0,paid:+x.paid||0,ret:+x.ret||0,lines:(x.lines||[]).map(l=>({...l,qty:+l.qty,price:+l.price||0,g:l.g==null?null:+l.g}))}));await loadAssign();if(tab==='work'||role==='owner')await loadShort();soft()}catch(e){}},12000);
+  /* speed: the screen is redrawn only when something really changed (or once a minute, for the clocks on it),
+     and shortages are re-read when the queue changed or once a minute, not on every 12s tick */
+  const qq=await q(sb.rpc('fulfillment_queue',{p_days:role==='maker'?1:7}));const k=JSON.stringify(qq),chQ=k!==POLL.q;POLL.q=k;
+  if(chQ)S.queue=(qq||[]).map(x=>({...x,ship:+x.ship||0,paid:+x.paid||0,ret:+x.ret||0,lines:(x.lines||[]).map(l=>({...l,qty:+l.qty,price:+l.price||0,g:l.g==null?null:+l.g}))}));
+  const a0=JSON.stringify(S.assign||[]);await loadAssign();const chA=JSON.stringify(S.assign||[])!==a0;
+  POLL.n=(POLL.n+1)%5;const min=POLL.n===0;let chS=false;
+  if((tab==='work'||role==='owner')&&(chQ||min)){const s0=JSON.stringify([S.short,S.ovr]);await loadShort();chS=JSON.stringify([S.short,S.ovr])!==s0}
+  if(chQ||chA||chS||min)soft()}catch(e){}},12000);
+const POLL={q:'',n:0};
 setInterval(async()=>{try{if(!ME||document.hidden||OP)return;const ae=document.activeElement;if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName))return;if(!$('#modal').hidden)return;if(ME.role==='owner'&&tab!=='team')return;
   const b=JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs);await loadMsgs();if(JSON.stringify(ME.role==='owner'?S.tmsg:S.msgs)!==b)soft()}catch(e){}},30000);

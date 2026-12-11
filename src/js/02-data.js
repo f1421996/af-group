@@ -15,21 +15,23 @@ async function all(table,sel,mod){const pk=PKS[table]||['id'];const page=(from,c
   return out}
 /* v83: delta cache — the two heaviest tables are fetched in full once, then only rows changed since the last load */
 const DC={};
-async function allDelta(table,sel,key,activeCol,_re){
-  const ck=sel+'|'+(ME?ME.id:'');let c=DC[table];
+/* opt (speed): {selx, mod} narrows what is fetched, e.g. only the costs of lines that are still active */
+async function allDelta(table,sel,key,activeCol,_re,opt){
+  const selx=(opt&&opt.selx)||'',mod=opt&&opt.mod;
+  const ck=sel+selx+'|'+(ME?ME.id:'');let c=DC[table];
   if(!c||c.ck!==ck){
-    const rows=await all(table,sel+',updated_at',activeCol?x=>x.eq(activeCol,true):null);
+    const rows=await all(table,sel+',updated_at'+selx,activeCol?x=>x.eq(activeCol,true):(mod||null));
     c=DC[table]={ck,m:new Map(rows.map(r=>[r[key],r])),cur:0,full:Date.now()};
     rows.forEach(r=>{const t=Date.parse(r.updated_at)||0;if(t>c.cur)c.cur=t});
     return [...c.m.values()]}
   try{
     if(!activeCol&&Date.now()-c.full>600000)throw new Error('stale');
     const since=new Date(c.cur-120000).toISOString();
-    const ch=await all(table,sel+',updated_at'+(activeCol?','+activeCol:''),x=>x.gt('updated_at',since));
+    const ch=await all(table,sel+',updated_at'+(activeCol?','+activeCol:'')+selx,x=>{x=x.gt('updated_at',since);return mod?mod(x):x});
     ch.forEach(r=>{if(activeCol&&!r[activeCol])c.m.delete(r[key]);else c.m.set(r[key],r);const t=Date.parse(r.updated_at)||0;if(t>c.cur)c.cur=t});
     if(activeCol){const {count,error}=await sb.from(table).select(key,{count:'exact',head:true}).eq(activeCol,true);if(error||count!==c.m.size)throw new Error('drift')}
     return [...c.m.values()];
-  }catch(e){DC[table]=null;if(_re)throw e;return allDelta(table,sel,key,activeCol,true)}
+  }catch(e){DC[table]=null;if(_re)throw e;return allDelta(table,sel,key,activeCol,true,opt)}
 }
 let busy=0;function spin(on){busy+=on?1:-1;document.body.classList.toggle('busy',busy>0)}
 async function loadAll(){
@@ -45,7 +47,8 @@ async function loadAll(){
       r!=='stock'?all('customer_prices','customer_id,product_id,price'):[],
       r!=='stock'?all('invoices','*',x=>x.is('deleted_at',null)):[],
       r!=='stock'?allDelta('invoice_lines',r==='owner'?'id,invoice_id,product_id,name,qty,price,pos,grams,grams_actual,mat_done,done_by,done_name,done_at,delivered_at,delivered_name':r==='billing'?'id,invoice_id,product_id,name,qty,price,pos,grams,done_name,done_at,delivered_at,delivered_name':'id,invoice_id,product_id,name,qty,price,pos,grams,done_name,done_at,delivered_at,delivered_name','id','active'):[],
-      r==='owner'?allDelta('invoice_line_costs','line_id,cost','line_id',null):[],
+      /* only the costs of the current lines: 87% of the rows belong to old versions of edited invoices and are never shown */
+      r==='owner'?allDelta('invoice_line_costs','line_id,cost','line_id',null,false,{selx:',invoice_lines!inner()',mod:x=>x.eq('invoice_lines.active',true)}).catch(()=>{DC.invoice_line_costs=null;return allDelta('invoice_line_costs','line_id,cost','line_id',null)}):[],
       all('aliases','key,product_id'),
       ['owner','billing','stock'].includes(r)?q(sb.rpc('recent_purchases',{p_limit:30})):[],
       r!=='stock'?all('payments','id,customer_id,invoice_id,amount,date,method,note,void,created_at'):[],
